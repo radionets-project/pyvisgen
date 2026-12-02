@@ -425,6 +425,11 @@ class UVH5Writer(DataWriter):
         ├── channel_widths
         ├── normalize
         ├── times
+        ├── obs/
+        │   ├── ra
+        │   ├── dec
+        │   ├── layout
+        │   └── polarization  (str, "" if None)
         └── sky/
             └── SI
 
@@ -537,6 +542,7 @@ class UVH5Writer(DataWriter):
             obs_grp.create_dataset("ra", data=self.__to_numpy(obs.ra))
             obs_grp.create_dataset("dec", data=self.__to_numpy(obs.dec))
             obs_grp.create_dataset("layout", data=obs.layout)
+            obs_grp.create_dataset("polarization", data=obs.polarization or "")
 
             if sky is not None:
                 sky_grp = f.create_group("sky")
