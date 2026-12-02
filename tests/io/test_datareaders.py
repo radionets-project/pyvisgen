@@ -73,6 +73,21 @@ class TestReadUVH5:
         subset = obs.baselines.get_valid_subset(num_baselines=123, device="cpu")
         assert torch.equal(subset.date, uvh5_vis_data.date)
 
+    @pytest.mark.parametrize("polarization", [None, "linear", "circular"])
+    def test_polarization_roundtrip(
+        self, output_dir, uvh5_vis_data, uvh5_obs, polarization
+    ) -> None:
+        uvh5_obs.polarization = polarization
+
+        with UVH5Writer(output_path=output_dir, dataset_type="pol") as writer:
+            writer.write(uvh5_vis_data, uvh5_obs, index=0)
+
+        obs = read_uvh5(output_dir / "pol_0.uvh5").obs
+
+        # None is stored as "" and has to be restored, strings must not be bytes
+        assert obs.polarization == polarization
+        assert obs.polarization is None or isinstance(obs.polarization, str)
+
     def test_sky_and_img_size(self, uvh5_file, uvh5_sky) -> None:
         data = read_uvh5(uvh5_file)
 
@@ -130,6 +145,12 @@ class TestReadUVH5:
 
         with pytest.raises(KeyError, match="no 'obs' group"):
             read_uvh5(uvh5_file)
+
+    def test_polarization_missing_defaults_to_none(self, uvh5_file) -> None:
+        with h5py.File(uvh5_file, "a") as f:
+            del f["obs"]["polarization"]
+
+        assert read_uvh5(uvh5_file).obs.polarization is None
 
     def test_directory_of_multiple_files(self, output_dir, uvh5_obs) -> None:
         rng = torch.Generator().manual_seed(0)
@@ -207,14 +228,14 @@ class TestGridderIntegration:
         gridder_module = pytest.importorskip("pyvisgrid.core.gridder")
 
         data = read_uvh5(uvh5_file, layout=TEST_LAYOUT)
-        grid_data = gridder_module.Gridder.from_pyvisgen(
+        gridder = gridder_module.Gridder.from_pyvisgen(
             vis_data=data.vis,
             obs=data.obs,
             img_size=data.img_size,
             fov=200,
-            stokes_components="I",
-            polarizations=None,
-        ).grid()
+            stokes_component="I",
+        )
+        grid_data = gridder.grid("I")
 
         mask_real_imag = np.array(grid_data.get_mask_real_imag())
         assert mask_real_imag.shape[-2:] == (data.img_size, data.img_size)
