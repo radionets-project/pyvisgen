@@ -11,6 +11,10 @@ from pyvisgen.utils.logging import setup_logger
 
 LOGGER = setup_logger(__name__)
 
+MATRIX_GROUP = "pyvisgen.matrices"
+FT_GROUP = "pyvisgen.ft"
+GRIDDING_GROUP = "pyvisgen.gridding"
+
 
 class Manager:
     "Abstract base class for the pyvisgen plugin manager."
@@ -101,7 +105,7 @@ class PluginManager(Manager):
 
         """
         instance = cls()
-        gridding_plugin = instance._get_plugin(name, group="pyvisgen.gridding")
+        gridding_plugin = instance._get_plugin(name, group=GRIDDING_GROUP)
 
         return gridding_plugin
 
@@ -129,6 +133,82 @@ class PluginManager(Manager):
             If plugin 'name' was not found.
         """
         instance = cls()
-        ft_plugin = instance._get_plugin(name, group="pyvisgen.ft")
+        ft_plugin = instance._get_plugin(name, group=FT_GROUP)
 
         return ft_plugin
+
+    @classmethod
+    def get_matrix_names(cls) -> list[str]:
+        """Names of all RIME matrix plugins in the ``'pyvisgen.matrices'``
+        entry point group. The plugins are not loaded.
+
+        Returns
+        -------
+        list[str]
+            Sorted names of the matrix plugins. Empty if no package
+            provides matrix plugins.
+        """
+        return sorted(entry_points().select(group=MATRIX_GROUP).names)
+
+    @classmethod
+    def get_matrix(cls, name: str) -> type:
+        """Get a RIME matrix plugin by name.
+
+        Only the requested entry point is loaded.
+
+        Parameters
+        ----------
+        name : str
+            Name of the matrix plugin. The plugin has to be part of the
+            ``'pyvisgen.matrices'`` entry point group and must be a
+            subclass of :class:`~pyvisgen.simulation.rime.JonesMatrix`.
+
+        Return
+        ------
+        type
+            :class:`~pyvisgen.simulation.rime.JonesMatrix` subclass.
+
+        Raises
+        ------
+        ValueError
+            If no plugin named ``name`` is installed.
+        ImportError
+            If the plugin cannot be loaded.
+        TypeError
+            If the plugin is not a :class:`~pyvisgen.simulation.rime.JonesMatrix`
+            subclass.
+
+        Notes
+        -----
+        Packages provide matrix plugins in their ``pyproject.toml``:
+
+        .. code-block:: toml
+
+            [project.entry-points."pyvisgen.matrices"]
+            ionosphere = "my_package.effects:Ionosphere"
+        """
+        from pyvisgen.simulation.rime import JonesMatrix
+
+        matches = entry_points().select(group=MATRIX_GROUP, name=name)
+        if not matches:
+            raise ValueError(
+                f"Matrix plugin '{name}' not found. Available: {cls.get_matrix_names()}"
+            )
+
+        entry_point = next(iter(matches))
+        try:
+            plugin = entry_point.load()
+        except (ImportError, AttributeError) as e:
+            dist = getattr(entry_point.dist, "name", "unknown package")
+            raise ImportError(
+                f"Failed to load matrix plugin '{name}' ({entry_point.value}) "
+                f"provided by {dist}: {e}"
+            ) from e
+
+        if not (isinstance(plugin, type) and issubclass(plugin, JonesMatrix)):
+            raise TypeError(
+                f"Matrix plugin '{name}' ({entry_point.value}) is not a "
+                "subclass of pyvisgen.simulation.rime.JonesMatrix."
+            )
+
+        return plugin
