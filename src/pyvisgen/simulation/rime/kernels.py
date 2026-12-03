@@ -109,10 +109,6 @@ def angular_distance(rd: torch.Tensor, dec: float | torch.Tensor) -> torch.Tenso
 def jinc(x: torch.Tensor) -> torch.Tensor:
     r"""Jinc function :math:`2 J_1(x) / x` with :math:`\mathrm{jinc}(0) = 1`.
 
-    Implemented with :func:`torch.where` instead of boolean indexing, which
-    avoids a device-host synchronisation and keeps the function
-    differentiable.
-
     Parameters
     ----------
     x : :class:`~torch.Tensor`
@@ -131,23 +127,22 @@ def jinc(x: torch.Tensor) -> torch.Tensor:
 def beam_pattern(
     theta: torch.Tensor, diameters: torch.Tensor, freqs: torch.Tensor
 ) -> torch.Tensor:
-    r"""Voltage pattern of a uniformly illuminated circular aperture,
+    r"""Voltage pattern of circular aperture,
     :math:`E = \mathrm{jinc}(\pi D \theta \nu / c)`.
 
     Parameters
     ----------
-    theta : :class:`~torch.Tensor`
-        Angular distance of the pixels from the pointing centre in radian,
-        shape ``(P,)``.
-    diameters : :class:`~torch.Tensor`
-        Dish diameters in metres, shape ``(N,)``.
-    freqs : :class:`~torch.Tensor`
-        Frequencies in Hz, shape ``(F,)``.
+    theta : :class:`~torch.Tensor`, shape (P,)
+        Angular distance of the pixels from the pointing centre in radian.
+    diameters : :class:`~torch.Tensor`, shape (N,)
+        Dish diameters in metres.
+    freqs : :class:`~torch.Tensor`, shape (F,)
+        Frequencies in Hz.
 
     Returns
     -------
     :class:`~torch.Tensor`
-        Real voltage pattern of shape ``(F, N, P)``.
+        Voltage pattern of shape ``(F, N, P)``.
     """
     scale = pi / c * freqs.to(theta.dtype)[:, None, None]
     return jinc(scale * diameters.to(theta)[None, :, None] * theta[None, None, :])
