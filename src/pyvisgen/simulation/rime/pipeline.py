@@ -3,7 +3,7 @@ from typing import Self
 import torch
 from torch import nn
 
-from .core import Chain, JonesMatrix, RIMEContext, build_matrix
+from .core import Chain, JonesMatrix, build_matrix
 from .effects import Beam, FeedRotation, Fourier, FourierNUFFT
 
 __all__ = ["RIME", "apply_matrix", "parse_effects"]
@@ -221,9 +221,7 @@ class RIME(nn.Module):
 
         return cls(lm=lm, uv=uv)
 
-    def _apply_terms(
-        self, sky: torch.Tensor, ctx: RIMEContext, terms: list[JonesMatrix]
-    ) -> torch.Tensor:
+    def _apply_terms(self, sky, ctx, terms) -> torch.Tensor:
         """Applies ``terms`` (inner to outer) to the sky of shape
         ``(P, 2, 2)`` without summing over the pixels.
 
@@ -254,7 +252,7 @@ class RIME(nn.Module):
 
         return X
 
-    def integrate(self, sky: torch.Tensor, ctx: RIMEContext) -> torch.Tensor:
+    def integrate(self, sky, ctx) -> torch.Tensor:
         """Applies the ``lm`` chain and sums over the pixels.
 
         Parameters
@@ -292,21 +290,21 @@ class RIME(nn.Module):
         image = self._apply_terms(sky, ctx, others)  # (F | 1, 1, P, 2, 2)
         return fused.integrate(image[:, 0], ctx)  # ty:ignore[call-non-callable]
 
-    def forward(self, sky: torch.Tensor, ctx: RIMEContext) -> torch.Tensor:
+    def forward(self, sky, ctx) -> torch.Tensor:
         """Computes the visibilities for the complete chain.
 
         Parameters
         ----------
-        sky : :class:`~torch.Tensor`
-            Brightness matrices of shape ``(P, 2, 2)``.
+        sky : :class:`~torch.Tensor`, shape (P, 2, 2)
+            Brightness matrices.
         ctx : :class:`RIMEContext`
             Context for any :class:`JonesMatrix` inside
             the Jones :class:`Chain` of the RIME.
 
         Returns
         -------
-        :class:`~torch.Tensor`
-            ``complex128`` visibilities of shape ``(B, 2, 2)``, averaged
+        :class:`~torch.Tensor`, shape (B, 2, 2)
+            ``complex128`` visibilities, averaged
             over the frequencies of ``ctx``.
         """
         V = self.integrate(sky, ctx)
