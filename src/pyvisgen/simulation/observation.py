@@ -577,8 +577,6 @@ class Observation:
         Image size of the sky distribution.
     array_layout : str
         Name of an existing array layout. See :mod:`~pyvisgen.layouts`.
-    corrupted : bool
-        If ``True``, apply corruption during the vis loop.
     device : str
         Torch device to select for computation.
     dense : bool, optional
@@ -627,7 +625,6 @@ class Observation:
         fov: float,
         image_size: int,
         array_layout: str,
-        corrupted: bool,
         device: str,
         dense: bool = False,
         sensitivity_cut: float = 1e-6,
@@ -669,8 +666,6 @@ class Observation:
             Image size of the sky distribution.
         array_layout : str
             Name of an existing array layout. See :mod:`~pyvisgen.layouts`.
-        corrupted : bool
-            If ``True``, apply corruption during the vis loop.
         device : str
             Torch device to select for computation.
         dense : bool, optional
@@ -733,7 +728,6 @@ class Observation:
         self.img_size = image_size
         self.pix_size = fov / image_size
 
-        self.corrupted = corrupted
         self.sensitivity_cut = sensitivity_cut
         self.device = torch.device(device)
 

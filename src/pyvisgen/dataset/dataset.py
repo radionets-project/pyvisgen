@@ -439,7 +439,6 @@ class SimulateDataSet:
             "ref_frequency": self.conf.sampling.ref_frequency,
             "frequency_offsets": self.conf.sampling.frequency_offsets,
             "bandwidths": self.conf.sampling.bandwidths,
-            "corrupted": self.conf.sampling.corrupted,
             "device": self.conf.sampling.device,
             "sensitivity_cut": self.conf.sampling.sensitivity_cut,
             "polarization": self.conf.polarization.mode,

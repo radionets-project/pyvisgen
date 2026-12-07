@@ -174,9 +174,9 @@ class RIME(nn.Module):
         Chains that are not given explicitly are derived from the
         observation.
 
-        * ``lm``: Will be ``Beam * Fourier`` if ``obs.corrupted`` otherwise it will
-            be ``Fourier``. Setting ``ft='reversed'`` puts the Fourier term as the
-            outermost term, while ``ft='finufft'`` uses :class:`FourierNUFFT`.
+        * ``lm``: Will be ``Beam * Fourier``. Setting ``ft='reversed'`` puts
+            the Fourier term as the outermost term, while ``ft='finufft'``
+            uses :class:`FourierNUFFT`.
         * ``uv``: Will use :class:`FeedRotation` if ``obs.polarization`` is set and
           ``mode != 'dense'``.
 
@@ -206,10 +206,8 @@ class RIME(nn.Module):
             else:
                 fourier = Fourier()
 
-            terms: list[JonesMatrix] = [fourier]
-            if obs.corrupted:
-                beam = Beam.from_observation(obs)
-                terms = [fourier, beam] if ft == "reversed" else [beam, fourier]
+            beam = Beam.from_observation(obs)
+            terms = [fourier, beam] if ft == "reversed" else [beam, fourier]
             lm = Chain(*terms)
         else:
             lm = parse_effects(lm_effects, obs)
