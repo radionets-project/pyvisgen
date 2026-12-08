@@ -555,7 +555,7 @@ class TestBatchLoop:
     @pytest.fixture
     def mock_scan(self, mocker, int_values: torch.Tensor):
         return mocker.patch(
-            "pyvisgen.simulation.visibility.RIMEScan.default",
+            "pyvisgen.simulation.visibility.RIME.__call__",
             return_value=int_values,
         )
 
@@ -582,7 +582,7 @@ class TestBatchLoop:
         self, mocker, batch_loop_args: dict, empty_vis: Visibilities
     ) -> None:
         mocker.patch(
-            "pyvisgen.simulation.visibility.RIMEScan.default",
+            "pyvisgen.simulation.visibility.RIME.__call__",
             return_value=torch.rand([0, 2, 2]),
         )
 
