@@ -1,11 +1,13 @@
-import sys
 import importlib
+import sys
 import textwrap
 from math import pi
+
+import pytest
+import torch
+
 from pyvisgen.simulation import ValidBaselineSubset
 from pyvisgen.simulation.rime import RIMEContext
-import torch
-import pytest
 
 NUM_ANT = 4
 

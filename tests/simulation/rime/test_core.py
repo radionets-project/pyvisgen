@@ -425,7 +425,6 @@ class TestRegistry:
         # test with spaces around name
         assert isinstance(build_matrix(" beam ", obs), Beam)
 
-    #
     def test_build_matrix_import_path(self, obs):
         assert isinstance(
             build_matrix("pyvisgen.simulation.rime:Fourier", obs), Fourier
