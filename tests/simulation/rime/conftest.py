@@ -1,3 +1,6 @@
+import sys
+import importlib
+import textwrap
 from math import pi
 from pyvisgen.simulation import ValidBaselineSubset
 from pyvisgen.simulation.rime import RIMEContext
@@ -63,3 +66,41 @@ def fourier_fixture(ctx, device):
     freqs = ctx.freqs.to(device)
 
     return u, v, w, lm, freqs
+
+
+PLUGIN_MODULE = "fake_matrix_plugin"
+
+
+@pytest.fixture
+def install_plugin(tmp_path, monkeypatch):
+    """Factory fixture: install_plugin("name", ...) -> plugin class."""
+
+    def install(*names: str) -> type:
+        (tmp_path / f"{PLUGIN_MODULE}.py").write_text(
+            textwrap.dedent(
+                """
+                from pyvisgen.simulation.rime import Fourier
+
+                class MockMatrix(Fourier):
+                    pass
+                """
+            )
+        )
+
+        dist_info = tmp_path / "fake_pyvisgen_plugin-0.1.dist-info"
+        dist_info.mkdir()
+        (dist_info / "METADATA").write_text(
+            "Metadata-Version: 2.1\nName: fake-pyvisgen-plugin\nVersion: 0.1\n"
+        )
+        (dist_info / "entry_points.txt").write_text(
+            "[pyvisgen.matrices]\n"
+            + "".join(f"{n} = {PLUGIN_MODULE}:MockMatrix\n" for n in names)
+        )
+
+        # also calls importlib.invalidate_caches(); undone after the test
+        monkeypatch.syspath_prepend(str(tmp_path))
+        return importlib.import_module(PLUGIN_MODULE).MockMatrix
+
+    yield install
+
+    sys.modules.pop(PLUGIN_MODULE, None)
