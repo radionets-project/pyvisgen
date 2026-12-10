@@ -1,6 +1,7 @@
 import importlib
 import sys
 import textwrap
+import uuid
 from math import pi
 
 import pytest
@@ -70,39 +71,38 @@ def fourier_fixture(ctx, device):
     return u, v, w, lm, freqs
 
 
-PLUGIN_MODULE = "fake_matrix_plugin"
-
-
 @pytest.fixture
 def install_plugin(tmp_path, monkeypatch):
     """Factory fixture: install_plugin("name", ...) -> plugin class."""
+    module_name = f"fake_matrix_plugin_{uuid.uuid4().hex}"
 
     def install(*names: str) -> type:
-        (tmp_path / f"{PLUGIN_MODULE}.py").write_text(
+        (tmp_path / f"{module_name}.py").write_text(
             textwrap.dedent(
                 """
                 from pyvisgen.simulation.rime import Fourier
 
-                class MockMatrix(Fourier):
+                class DummyMatrix(Fourier):
                     pass
                 """
             )
         )
 
-        dist_info = tmp_path / "fake_pyvisgen_plugin-0.1.dist-info"
+        dist_info = tmp_path / f"{module_name}-0.1.dist-info"
         dist_info.mkdir()
         (dist_info / "METADATA").write_text(
-            "Metadata-Version: 2.1\nName: fake-pyvisgen-plugin\nVersion: 0.1\n"
+            f"Metadata-Version: 2.1\nName: {module_name}\nVersion: 0.1\n"
         )
         (dist_info / "entry_points.txt").write_text(
             "[pyvisgen.matrices]\n"
-            + "".join(f"{n} = {PLUGIN_MODULE}:MockMatrix\n" for n in names)
+            + "".join(f"{n} = {module_name}:DummyMatrix\n" for n in names)
         )
 
-        # also calls importlib.invalidate_caches(); undone after the test
+        monkeypatch.setattr(sys, "dont_write_bytecode", True)
         monkeypatch.syspath_prepend(str(tmp_path))
-        return importlib.import_module(PLUGIN_MODULE).MockMatrix
+        importlib.invalidate_caches()
+        return importlib.import_module(module_name).DummyMatrix
 
     yield install
 
-    sys.modules.pop(PLUGIN_MODULE, None)
+    sys.modules.pop(module_name, None)

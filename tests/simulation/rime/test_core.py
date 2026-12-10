@@ -277,22 +277,28 @@ class TestJonesMatrix:
                 "scalar",
                 False,
                 "uv",
-                "returned a tensor with 1 dimensions, expected 2 (F, B) "
-                "for a scalar, direction-independent term in the uv chain.",
+                (
+                    "returned a tensor with 1 dimensions, expected 2 (F, B) "
+                    "for a scalar, direction-independent term in the uv chain."
+                ),
             ),
             (
                 "diagonal",
                 True,
                 "lm",
-                "returned a tensor with 1 dimensions, expected 4 (F, B, P, 2) "
-                "for a diagonal, direction-dependent term in the lm chain.",
+                (
+                    "returned a tensor with 1 dimensions, expected 4 (F, B, P, 2) "
+                    "for a diagonal, direction-dependent term in the lm chain."
+                ),
             ),
             (
                 "full",
                 True,
                 "lm",
-                "returned a tensor with 1 dimensions, expected 5 (F, B, P, 2, 2) "
-                "for a full, direction-dependent term in the lm chain.",
+                (
+                    "returned a tensor with 1 dimensions, expected 5 (F, B, P, 2, 2) "
+                    "for a full, direction-dependent term in the lm chain."
+                ),
             ),
         ],
     )
@@ -454,7 +460,8 @@ class TestRegistry:
         # but plugins must still be reachable via it's import path
         assert type(matrix) is Beam
         assert isinstance(
-            build_matrix("fake_matrix_plugin:DummyMatrix", obs), dummy_cls
+            build_matrix(f"{dummy_cls.__module__}:{dummy_cls.__qualname__}", obs),
+            dummy_cls,
         )
 
     def test_unknown_lists_plugins(self, obs, install_plugin):
