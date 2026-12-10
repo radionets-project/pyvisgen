@@ -72,7 +72,14 @@ class Fourier(JonesMatrix):
         bas = ctx.bas
         return fourier_kernel(bas.u_valid, bas.v_valid, bas.w_valid, ctx.lm, ctx.freqs)
 
+    def extra_repr(self) -> str:
+        return (
+            f"is_fourier={self.is_fourier}, "
+            f"fused_integration={self.fused_integration}, " + super().extra_repr()
+        )
 
+
+@torch.compile
 @register_matrix("finufft")
 class FourierNUFFT(Fourier):
     """Fourier term evaluated with the GPU non-uniform FFT of
@@ -114,9 +121,7 @@ class FourierNUFFT(Fourier):
             "cannot be evaluated as a standalone matrix."
         )
 
-    def integrate(
-        self, image: torch.Tensor, ctx: RIMEContext
-    ) -> torch.Tensor:  # pragma: no cover
+    def integrate(self, image: torch.Tensor, ctx: RIMEContext) -> torch.Tensor:
         """Computes the visibilities of an image with the NUFFT.
 
         Parameters
