@@ -89,6 +89,9 @@ class UVH5Observation:
         Times and station pairs of the visibility rows.
     normalize : bool
         Whether the visibilities were normalised when written.
+    polarization : str or None
+        Polarization of the observation, ``'linear'``, ``'circular'``,
+        or ``None`` if no polarization was simulated. Default: ``None``
 
     Notes
     -----
@@ -106,6 +109,7 @@ class UVH5Observation:
     lm: torch.Tensor
     baselines: UVH5Baselines
     normalize: bool
+    polarization: str | None = None
     _array: layouts.Stations | None = field(default=None, repr=False)
 
     @property
@@ -273,6 +277,13 @@ def read_uvh5(path: str | Path, layout: str | Path | None = None) -> UVH5Data:
             stored = obs_grp["layout"][()]
             layout = stored.decode() if isinstance(stored, bytes) else str(stored)
 
+        # None is stored as "", files written by older versions have no polarization
+        polarization = (
+            obs_grp["polarization"].asstr()[()] or None
+            if "polarization" in obs_grp
+            else None
+        )
+
         lm = torch.from_numpy(np.stack([f["lmn"]["l"][()], f["lmn"]["m"][()]], axis=-1))
 
         obs = UVH5Observation(
@@ -285,6 +296,7 @@ def read_uvh5(path: str | Path, layout: str | Path | None = None) -> UVH5Data:
             lm=lm,
             baselines=UVH5Baselines(time=date, st_id_pairs=st_id_pairs),
             normalize=bool(f["normalize"][()]),
+            polarization=polarization,
         )
 
         sky = torch.from_numpy(f["sky"]["SI"][()]) if "sky" in f else None
