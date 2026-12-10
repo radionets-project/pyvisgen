@@ -177,9 +177,13 @@ class FourierNUFFT(Fourier):
         return torch.stack(vis).unflatten(-1, (2, 2))
 
     def extra_repr(self) -> str:
-        return f"img_size={self.img_size}, fov={self.fov}, eps={self.eps}"
+        return (
+            f"img_size={self.img_size}, fov={self.fov}, eps={self.eps}, "
+            + super().extra_repr()
+        )
 
 
+@torch.compile
 @register_matrix("beam")
 class Beam(JonesMatrix):
     r"""Primary beam of circular dishes,
