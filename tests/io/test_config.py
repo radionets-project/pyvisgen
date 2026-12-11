@@ -220,7 +220,6 @@ class TestSamplingConfig:
             "frequency_offsets",
             "bandwidths",
             "normalize",
-            "corrupted",
             "sensitivity_cut",
         }
 

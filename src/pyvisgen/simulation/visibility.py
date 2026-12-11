@@ -8,7 +8,7 @@ import torch
 from tqdm.auto import tqdm
 
 from pyvisgen.simulation.noise import generate_noise
-from pyvisgen.simulation.scan import RIMEScan
+from pyvisgen.simulation.rime import RIME, RIMEContext
 from pyvisgen.utils.batch_size import adaptive_batch_size
 from pyvisgen.utils.logging import setup_logger
 
@@ -423,6 +423,7 @@ def vis_loop(
     show_progress: bool = False,
     normalize: bool = True,
     ft: Literal["default", "finufft", "reversed"] = "default",
+    rime: RIME | None = None,
 ) -> Visibilities:
     r"""Computes the visibilities of an observation.
 
@@ -471,6 +472,10 @@ def vis_loop(
         Choose one of ``'default'``, ``'finufft'`` (Flatiron Institute
         Nonuniform Fast Fourier Transform) or `'reversed'`.
         Default: ``'default'``
+    rime : :class:`~pyvisgen.simulation.rime.RIME`, optional
+        Custom RIME. If ``None``, the RIME is derived from the observation,
+        see :meth:`~pyvisgen.simulation.rime.RIME.from_observation`.
+        Overrides ``ft``. Default: ``None``
 
     Returns
     -------
@@ -561,6 +566,7 @@ def vis_loop(
         show_progress=show_progress,
         mode=mode,
         ft=ft,
+        rime=rime,
     )
 
     visibilities.linear_dop = lin_dop.cpu()
@@ -585,6 +591,7 @@ def _batch_loop(
     show_progress: bool,
     mode: str,
     ft: Literal["default", "finufft", "reversed"] = "default",
+    rime: RIME | None = None,
 ):
     """Main simulation loop of pyvisgen. Computes visibilities
     batchwise.
@@ -621,6 +628,10 @@ def _batch_loop(
         Choose one of ``'default'``, ``'finufft'`` (Flatiron Institute
         Nonuniform Fast Fourier Transform) or `'reversed'`.
         Default: ``'default'``
+    rime : :class:`~pyvisgen.simulation.rime.RIME`, optional
+        Custom RIME. If ``None``, the RIME is derived from the observation,
+        see :meth:`~pyvisgen.simulation.rime.RIME.from_observation`.
+        Overrides ``ft``. Default: ``None``
 
     Returns
     -------
@@ -636,22 +647,19 @@ def _batch_loop(
         postfix=f"Batch size: {batch_size}",
     )
 
-    rime = RIMEScan(ft=ft, mode=mode, obs=obs, lm=lm, rd=rd)
+    if rime is None:
+        rime = RIME.from_observation(obs, ft=ft, mode=mode)
 
     for p in batches:
         bas_p = bas[p]
 
-        int_values = torch.cat(
-            tensors=[
-                rime(
-                    B,
-                    bas_p,
-                    spw_low=wave_low,
-                    spw_high=wave_high,
-                )[None]
-                for wave_low, wave_high in zip(obs.waves_low, obs.waves_high)
-            ]
-        )
+        with torch.no_grad():
+            int_values = torch.stack(
+                [
+                    rime(B, RIMEContext.from_spw(bas_p, lm, rd, wave_low, wave_high))
+                    for wave_low, wave_high in zip(obs.waves_low, obs.waves_high)
+                ]
+            )
 
         if int_values.numel() == 0:
             continue

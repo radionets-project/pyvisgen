@@ -15,7 +15,6 @@ scan_separation = 360
 ref_frequency = 15.17600e9
 frequency_offsets = [0e8, 1.28e8, 2.56e8, 3.84e8]
 bandwidths = [1.28e8, 1.28e8, 1.28e8, 1.28e8]
-corrupted = false
 sensitivity_cut = 1e-6
 
 [polarization]
