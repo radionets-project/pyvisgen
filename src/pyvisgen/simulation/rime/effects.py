@@ -1,8 +1,9 @@
 """Built-in RIME effects.
 
 Quick reference:
+
 +-----------------------+-------------------+-----------+---------+----------------+
-| JonesMatrix           | registry          | structure | antenna | direction dep. |
+| JonesMatrix           | Registry name     | Structure | Antenna | Direction dep. |
 +=======================+===================+===========+=========+================+
 | :class:`Fourier`      | ``fourier``       | scalar    | no      | yes            |
 +-----------------------+-------------------+-----------+---------+----------------+
