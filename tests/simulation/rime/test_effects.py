@@ -1,8 +1,8 @@
 from math import pi
+from types import SimpleNamespace
 
 import pytest
 import torch
-from fontTools.misc.py23 import SimpleNamespace
 
 from pyvisgen.simulation.rime import (
     RIME,
