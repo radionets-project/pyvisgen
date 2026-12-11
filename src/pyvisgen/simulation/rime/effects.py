@@ -17,13 +17,13 @@ Quick reference:
 +-----------------------+-------------------+-----------+---------+----------------+
 """
 
-from typing import Any, Literal, Self
+from typing import Any, Self
 
 import torch
 from scipy.constants import c
 from torch import nn
 
-from .core import JonesMatrix, RIMEContext, register_matrix
+from .core import JonesMatrix, register_matrix
 from .kernels import angular_distance, beam_pattern, fourier_kernel
 
 try:
@@ -69,7 +69,7 @@ class Fourier(JonesMatrix):
 
     fused_integration = False
 
-    def forward(self, ctx: RIMEContext) -> torch.Tensor:
+    def forward(self, ctx) -> torch.Tensor:
         bas = ctx.bas
         return fourier_kernel(bas.u_valid, bas.v_valid, bas.w_valid, ctx.lm, ctx.freqs)
 
@@ -105,7 +105,7 @@ class FourierNUFFT(Fourier):
 
     fused_integration = True
 
-    def __init__(self, img_size: int, fov: float, eps: float = 1e-8) -> None:
+    def __init__(self, img_size, fov, eps=1e-8) -> None:
         super().__init__()
         self.img_size = img_size
         self.fov = fov
@@ -113,16 +113,16 @@ class FourierNUFFT(Fourier):
         self._finufft = None
 
     @classmethod
-    def from_observation(cls, obs: Any, **kwargs) -> Self:
+    def from_observation(cls, obs, **kwargs) -> Self:
         return cls(img_size=obs.img_size, fov=obs.fov, **kwargs)
 
-    def forward(self, ctx: RIMEContext) -> torch.Tensor:
+    def forward(self, ctx) -> torch.Tensor:
         raise RuntimeError(
             "FourierNUFFT combines the Fourier transform with the integration and "
             "cannot be evaluated as a standalone matrix."
         )
 
-    def integrate(self, image: torch.Tensor, ctx: RIMEContext) -> torch.Tensor:
+    def integrate(self, image, ctx) -> torch.Tensor:
         """Computes the visibilities of an image with the NUFFT.
 
         Parameters
@@ -208,7 +208,7 @@ class Beam(JonesMatrix):
     antenna_based = True
     direction_dependent = True
 
-    def __init__(self, diameters: torch.Tensor, dec: float | torch.Tensor) -> None:
+    def __init__(self, diameters, dec) -> None:
         super().__init__()
         diameters = torch.as_tensor(diameters, dtype=torch.float64).flatten()
 
@@ -232,10 +232,10 @@ class Beam(JonesMatrix):
         self.baseline_dependent = not self.same_diameter
 
     @classmethod
-    def from_observation(cls, obs: Any, **kwargs) -> Self:
+    def from_observation(cls, obs, **kwargs) -> Self:
         return cls(diameters=obs.array.diam, dec=obs.dec, **kwargs)
 
-    def forward(self, ctx: RIMEContext) -> tuple[torch.Tensor, torch.Tensor]:
+    def forward(self, ctx) -> tuple[torch.Tensor, torch.Tensor]:
         theta = angular_distance(ctx.rd, self.dec)  # ty: ignore[invalid-argument-type]
 
         if self.same_diameter:
@@ -274,7 +274,7 @@ class FeedRotation(JonesMatrix):
     antenna_based = True
     direction_dependent = False
 
-    def __init__(self, feed: str) -> None:
+    def __init__(self, feed) -> None:
         super().__init__()
         if feed not in ("linear", "circular"):
             raise ValueError(
@@ -284,10 +284,10 @@ class FeedRotation(JonesMatrix):
         self.structure = "diagonal" if feed == "circular" else "full"
 
     @classmethod
-    def from_observation(cls, obs: Any, **kwargs) -> Self:
+    def from_observation(cls, obs, **kwargs) -> Self:
         return cls(feed=obs.polarization, **kwargs)
 
-    def _matrix(self, chi: torch.Tensor) -> torch.Tensor:
+    def _matrix(self, chi) -> torch.Tensor:
         if self.feed == "circular":
             phase = torch.polar(torch.ones_like(chi), chi)
             return torch.stack((phase.conj(), phase), dim=-1)[None]
@@ -299,7 +299,7 @@ class FeedRotation(JonesMatrix):
             dim=-2,
         )[None]
 
-    def forward(self, ctx: RIMEContext) -> tuple[torch.Tensor, torch.Tensor]:
+    def forward(self, ctx) -> tuple[torch.Tensor, torch.Tensor]:
         return self._matrix(ctx.bas.q1_valid), self._matrix(ctx.bas.q2_valid)
 
     def extra_repr(self) -> str:
@@ -338,11 +338,11 @@ class Gain(JonesMatrix):
 
     def __init__(
         self,
-        num_antennas: int,
-        structure: Literal["scalar", "diagonal", "full"] = "diagonal",
-        num_freqs: int = 1,
-        init: torch.Tensor | None = None,
-        requires_grad: bool = True,
+        num_antennas,
+        structure="diagonal",
+        num_freqs=1,
+        init=None,
+        requires_grad=True,
     ) -> None:
         super().__init__()
         self.structure = structure
@@ -369,7 +369,7 @@ class Gain(JonesMatrix):
         """Complex gains of shape ``(num_freqs, num_antennas, ...)``."""
         return torch.complex(self.real, self.imag)
 
-    def forward(self, ctx: RIMEContext) -> tuple[torch.Tensor, torch.Tensor]:
+    def forward(self, ctx) -> tuple[torch.Tensor, torch.Tensor]:
         g = self.gains.to(ctx.device)
         p, q = ctx.antenna_indices
         return g[:, p], g[:, q]

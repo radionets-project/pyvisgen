@@ -12,13 +12,8 @@ __all__ = [
 ]
 
 
-def fourier_kernel(
-    u: torch.Tensor,
-    v: torch.Tensor,
-    w: torch.Tensor,
-    lm: torch.Tensor,
-    freqs: torch.Tensor,
-) -> torch.Tensor:
+# @torch.compile(dynamic=True)
+def fourier_kernel(u, v, w, lm, freqs) -> torch.Tensor:
     r"""Direct Fourier transform
     :math:`\exp(-2\pi i \nu (ul + vm + w(n - 1)) / c)` of every baseline
     towards every pixel.
@@ -55,7 +50,7 @@ def fourier_kernel(
     return torch.polar(torch.ones((), dtype=phase.dtype, device=phase.device), phase)
 
 
-def angular_distance(rd: torch.Tensor, dec: float | torch.Tensor) -> torch.Tensor:
+def angular_distance(rd, dec) -> torch.Tensor:
     r"""Calculates the angular distance of every pixel in the ``rd`` grid
     from the source position.
 
@@ -106,7 +101,7 @@ def angular_distance(rd: torch.Tensor, dec: float | torch.Tensor) -> torch.Tenso
     return 2.0 * torch.arcsin(torch.clamp(sin_half, max=1.0))
 
 
-def jinc(x: torch.Tensor) -> torch.Tensor:
+def jinc(x) -> torch.Tensor:
     r"""Jinc function :math:`2 J_1(x) / x` with :math:`\mathrm{jinc}(0) = 1`.
 
     Parameters
@@ -124,9 +119,7 @@ def jinc(x: torch.Tensor) -> torch.Tensor:
     return torch.where(nonzero, 2 * bessel_j1(safe_x) / safe_x, torch.ones_like(x))
 
 
-def beam_pattern(
-    theta: torch.Tensor, diameters: torch.Tensor, freqs: torch.Tensor
-) -> torch.Tensor:
+def beam_pattern(theta, diameters, freqs) -> torch.Tensor:
     r"""Voltage pattern of circular aperture,
     :math:`E = \mathrm{jinc}(\pi D \theta \nu / c)`.
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import importlib
 import warnings
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Literal, Self
 
@@ -60,14 +60,7 @@ class RIMEContext:
     )
 
     @classmethod
-    def from_spw(
-        cls,
-        bas: ValidBaselineSubset,
-        lm: torch.Tensor,
-        rd: torch.Tensor,
-        spw_low: float | torch.Tensor,
-        spw_high: float | torch.Tensor,
-    ) -> RIMEContext:
+    def from_spw(cls, bas, lm, rd, spw_low, spw_high) -> Self:
         """Creates a context for one spectral window, evaluated at its
         lower and upper edge (``F = 2``).
         """
@@ -169,7 +162,7 @@ class JonesMatrix(nn.Module):
     registry_name: str | None = None
 
     def forward(
-        self, ctx: RIMEContext
+        self, ctx
     ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:  # pragma: no cover
         raise NotImplementedError
 
@@ -186,15 +179,15 @@ class JonesMatrix(nn.Module):
         """
         return cls(**kwargs)
 
-    def __mul__(self, other: object) -> Chain:
+    def __mul__(self, other) -> Chain:
         if not isinstance(other, (JonesMatrix, Chain)):
             return NotImplemented
         return Chain(self, other)
 
     def check_value(
         self,
-        value: torch.Tensor | tuple[torch.Tensor, torch.Tensor],
-        domain: str,
+        value,
+        domain,
     ) -> None:
         """Validates the value returned by :meth:`forward`."""
         name = type(self).__name__
@@ -262,12 +255,12 @@ class LambdaMatrix(JonesMatrix):
 
     def __init__(
         self,
-        fn: Callable[[RIMEContext], torch.Tensor | tuple[torch.Tensor, torch.Tensor]],
-        structure: Literal["scalar", "diagonal", "full"] = "scalar",
-        antenna_based: bool = True,
-        direction_dependent: bool = False,
-        baseline_dependent: bool = True,
-        name: str | None = None,
+        fn,
+        structure="scalar",
+        antenna_based=True,
+        direction_dependent=False,
+        baseline_dependent=True,
+        name=None,
     ) -> None:
         super().__init__()
         self.fn = fn
@@ -277,9 +270,7 @@ class LambdaMatrix(JonesMatrix):
         self.direction_dependent = direction_dependent
         self.name = name or getattr(fn, "__name__", "lambda")
 
-    def forward(
-        self, ctx: RIMEContext
-    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
+    def forward(self, ctx) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
         return self.fn(ctx)
 
     def extra_repr(self) -> str:
@@ -299,12 +290,12 @@ class Chain(nn.Module):
         Terms of the chain. Nested chains are flattened.
     """
 
-    def __init__(self, *terms: JonesMatrix | Chain) -> None:
+    def __init__(self, *terms) -> None:
         super().__init__()
         flat: list[JonesMatrix] = []
         for term in terms:
             if isinstance(term, Chain):
-                flat.extend(term.terms)  # ty: ignore[invalid-argument-type]
+                flat.extend(term.terms)
             elif isinstance(term, JonesMatrix):
                 flat.append(term)
             else:
@@ -315,7 +306,7 @@ class Chain(nn.Module):
         self.terms = nn.ModuleList(flat)
 
     @classmethod
-    def coerce(cls, terms: JonesMatrix | Chain | Iterable[JonesMatrix] | None) -> Chain:
+    def coerce(cls, terms) -> Chain:
         """Manually convert ``None``, a single matrix, or an iterable to a chain."""
         if terms is None:
             return cls()
@@ -325,7 +316,7 @@ class Chain(nn.Module):
             return cls(terms)
         return cls(*terms)
 
-    def __mul__(self, other: object) -> Chain:
+    def __mul__(self, other) -> Chain:
         if not isinstance(other, (JonesMatrix, Chain)):
             return NotImplemented
         return Chain(self, other)
@@ -336,7 +327,7 @@ class Chain(nn.Module):
     def __len__(self) -> int:
         return len(self.terms)
 
-    def __getitem__(self, i: int) -> JonesMatrix:
+    def __getitem__(self, i) -> JonesMatrix:
         return self.terms[i]  # ty: ignore[invalid-return-type]
 
     def inner_to_outer(self) -> list[JonesMatrix]:
@@ -351,7 +342,7 @@ MATRIX_REGISTRY: dict[str, type[JonesMatrix]] = {}
 
 
 def register_matrix(
-    name: str, short: str | None = None
+    name, short=None
 ) -> Callable[[type[JonesMatrix]], type[JonesMatrix]]:
     """Class decorator registering a :class:`JonesMatrix` under ``name``,
     so that it can be used in configuration files.
@@ -389,7 +380,7 @@ def register_matrix(
     return decorator
 
 
-def build_matrix(spec: str, obs: Any, **kwargs) -> JonesMatrix:
+def build_matrix(spec, obs, **kwargs) -> JonesMatrix:
     """Builds a matrix from a registry name, a plugin name, or an
     import path.
 
