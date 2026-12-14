@@ -36,7 +36,7 @@ dependencies = [
   "numpy",
   "pandas",
   "pydantic>=2.12.3",
-  "pyvisgrid",
+  "pyvisgrid>=0.3.0",
   "rich",
   "rich-click>=1.8.9",
   "scipy",

@@ -1,0 +1,3 @@
+Store the polarization mode in ``obs/polarization`` of UVH5 files written by
+:class:`~pyvisgen.io.datawriters.UVH5Writer` and read it back in
+:class:`~pyvisgen.io.datareaders.UVH5Reader`.

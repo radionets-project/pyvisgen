@@ -196,6 +196,7 @@ def uvh5_obs() -> SimpleNamespace:
         ra=torch.tensor([42]),
         dec=torch.tensor([180]),
         layout="meerkat",
+        polarization=None,
     )
 
 
