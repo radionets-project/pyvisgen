@@ -235,8 +235,8 @@ class TestGridderIntegration:
             fov=200,
             stokes_components="I",
         )
-        grid_data = gridder.grid("I")
+        gridder.grid("I")
 
-        mask_real_imag = np.array(grid_data.get_mask_real_imag())
+        mask_real_imag = np.array(gridder["I"].get_mask_real_imag())
         assert mask_real_imag.shape[-2:] == (data.img_size, data.img_size)
         assert np.isfinite(mask_real_imag).all()
