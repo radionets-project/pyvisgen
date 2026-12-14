@@ -1,5 +1,5 @@
 Fixed the feed rotation, which was applied one-sided as :math:`X P^H`, using the parallactic angle of
-first and antenna for the lower edge of the spectral window and the second antenna for the upper edge.
+the first antenna for the lower edge of the spectral window and the second antenna for the upper edge.
 The feed rotation is now correctly computed as :math:`P_p X P_q^H` and is also available for the
 ``finufft`` FT backend.
 
