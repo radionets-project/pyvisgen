@@ -1,3 +1,52 @@
+Pyvisgen v0.10.0 (2026-12-14)
+=============================
+
+
+API Changes
+-----------
+
+- Removed the unused ``ra`` argument from :func:`~pyvisgen.simulation.angular_distance` and :func:`~pyvisgen.simulation.calc_beam`, as well as the ``RIMEScan.ra`` attribute. The beam is centred on the phase centre and the RA offset in ``rd`` is already given relative to it. [`#174 <https://github.com/radionets-project/pyvisgen/pull/174>`__]
+
+- The ``normalize`` option in :func:`~pyvisgen.simulation.vis_loop` was removed. The ``sampling`` section of the configuration is now ``False``, which gives visibilities in the standard convention with ``V_11 = V_22 = I``. [`#179 <https://github.com/radionets-project/pyvisgen/pull/179>`__]
+
+- Store the polarization mode in ``obs/polarization`` of UVH5 files written by
+  :class:`~pyvisgen.io.datawriters.UVH5Writer` and read it back in
+  :class:`~pyvisgen.io.datareaders.UVH5Reader`. [`#184 <https://github.com/radionets-project/pyvisgen/pull/184>`__]
+
+
+Bug Fixes
+---------
+
+- fix primary beam calculation which was factor of 2 too narrow [`#173 <https://github.com/radionets-project/pyvisgen/pull/173>`__]
+
+- Fixed the image grid: :attr:`~pyvisgen.simulation.Observation.lm` is now a uniform, square grid in the direction cosines (SIN projection) and :attr:`~pyvisgen.simulation.Observation.rd` is derived from it by inverting the projection, so pixels are square at any declination. :func:`~pyvisgen.simulation.angular_distance` now uses the great-circle separation to match the new ``rd`` convention. A warning is now logged if the field of view is too large for the SIN projection, i.e. if the corner pixels of ``lm`` have :math:`l^2 + m^2 > 1`, which is the case above :math:`\sqrt{2}` rad (about 81 degrees). [`#174 <https://github.com/radionets-project/pyvisgen/pull/174>`__]
+
+- Fixed an extra uv point that was created in the gap between two consecutive scans in :meth:`~pyvisgen.simulation.Baselines.get_valid_subset`. Also fixed :meth:`~pyvisgen.simulation.observation.Scan.get_num_timesteps` so that the whole duration of a scan is covered: the last time step is now the end of the scan, also for durations that are not divisible by the integration time or are affected by rounding errors. [`#177 <https://github.com/radionets-project/pyvisgen/pull/177>`__]
+
+- Fixed ``SimulateDataSet.calc_time_steps`` so that the time steps used for testing the random sampling parameters match the scans of the simulated observation. Previously, the start of each scan did not include the scan duration. The scans are now calculated by the new function ``create_scans``, which is also used by :class:`~pyvisgen.simulation.Observation`. [`#178 <https://github.com/radionets-project/pyvisgen/pull/178>`__]
+
+- Fixed the normalization of the visibilities, the noise and the weights, which did not follow the standard convention of UVFITS files and measurement sets. The visibilities now hold ``V_11 = V_22 = I`` for an unpolarised source by default, the noise of one parallel hand follows the radiometer equation, and the weights are the inverse variance of the visibilities in the file. Before, the UVFITS file had half of the flux, and the noise was too high by a factor of :math:`\sqrt{2}` in Stokes I. [`#179 <https://github.com/radionets-project/pyvisgen/pull/179>`__]
+
+- Fixed a bug where :class:`~pyvisgen.simulation.Observation` would receive the same set of parameters for every image in a bundle in :class:`~pyvisgen.dataset.SimulateDataSet`. [`#182 <https://github.com/radionets-project/pyvisgen/pull/182>`__]
+
+
+New Features
+------------
+
+- Added :class:`~pyvisgen.layouts.ArrayDisplay` class that allows visualizing any :class:`~pyvisgen.layouts.Stations` object. [`#159 <https://github.com/radionets-project/pyvisgen/pull/159>`__]
+
+- Added UVH5 file reader :class:`~pyvisgen.io.datareaders.UVH5Reader` that allows reading UVH5 data quickly as pyvisgen/pyvisgrid-compatible dataclass objects [`#183 <https://github.com/radionets-project/pyvisgen/pull/183>`__]
+
+
+Maintenance
+-----------
+
+- Fixed the violations reported by the default rule set of ruff 0.16, which made the ``ruff-check`` pre-commit hook fail. This includes using ``instance = cls()`` instead of reassigning ``cls`` in the classmethods of :class:`~pyvisgen.dataset.SimulateDataSet` and :class:`~pyvisgen.io.DataConverter`, as well as replacing ``dict()`` calls and unnecessary list comprehensions with literals and generators. No behaviour changes are intended. [`#175 <https://github.com/radionets-project/pyvisgen/pull/175>`__]
+
+
+Refactoring and Optimization
+----------------------------
+
 Pyvisgen v0.9.0 (2026-08-19)
 ============================
 

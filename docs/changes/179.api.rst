@@ -1,1 +1,0 @@
-The ``normalize`` option in :func:`~pyvisgen.simulation.vis_loop` was removed. The ``sampling`` section of the configuration is now ``False``, which gives visibilities in the standard convention with ``V_11 = V_22 = I``.
