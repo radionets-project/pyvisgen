@@ -233,7 +233,7 @@ class TestGridderIntegration:
             obs=data.obs,
             img_size=data.img_size,
             fov=200,
-            stokes_component="I",
+            stokes_components="I",
         )
         grid_data = gridder.grid("I")
 
