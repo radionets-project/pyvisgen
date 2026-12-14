@@ -11,9 +11,7 @@ from astropy.utils import iers
 from pyvisgen.layouts import layouts
 
 
-def create_vis_hdu(
-    data, obs, source_name="sim-source-0"
-) -> fits.GroupsHDU:
+def create_vis_hdu(data, obs, source_name="sim-source-0") -> fits.GroupsHDU:
     """Creates the visibility HDU for the given visibility
     data and observation.
 
