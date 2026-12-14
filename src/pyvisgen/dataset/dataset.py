@@ -225,7 +225,6 @@ class SimulateDataSet:
                     band=self.conf.noise.band,
                     mode=self.conf.sampling.mode,
                     ft=self.conf.fft.ft,
-                    normalize=self.conf.sampling.normalize,
                 )
 
                 if self.grid:
@@ -236,7 +235,6 @@ class SimulateDataSet:
                         fov=self.conf.bundle.grid_fov,
                         stokes_components=self.stokes_comp,
                         polarizations=self.conf.polarization.mode,
-                        normalized=self.conf.sampling.normalize,
                     ).grid()
 
                     sim_data.append(np.array(grid_data.get_mask_real_imag()))
@@ -279,7 +277,6 @@ class SimulateDataSet:
                         index=i * bundle_length + j,
                         sky=SIs[j],
                         overwrite=True,
-                        normalize=self.conf.sampling.normalize,
                     )
 
                     if fits_writer is not None:
@@ -288,7 +285,6 @@ class SimulateDataSet:
                             obs,
                             index=i * bundle_length + j,
                             overwrite=True,
-                            normalize=self.conf.sampling.normalize,
                         )
 
                 path_msg = self.conf.bundle.out_path / Path(

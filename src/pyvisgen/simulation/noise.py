@@ -187,7 +187,6 @@ def generate_noise(
     el2_deg: torch.Tensor | None = None,
     telescope: str = "meerkat",
     band: str | None = None,
-    scale: float = 1.0,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Generate complex Gaussian visibility noise and natural weights.
 
@@ -210,12 +209,6 @@ def generate_noise(
     band : str, optional
         Frequency band name defined in the telescope config. Defaults to the
         first band in the config file. Only used for ``mode='tsys'``.
-    scale : float, optional
-        Factor by which the visibilities are scaled relative to the XX/YY (or
-        RR/LL) convention, in which an unpolarised source has XX = YY = I. The
-        noise standard deviation and the weights are adapted accordingly, e.g.
-        ``scale=0.5`` for visibilities that are normalised by a factor 0.5.
-        Default: ``1.0``
 
     Returns
     -------
@@ -245,7 +238,7 @@ def generate_noise(
     else:
         raise ValueError(f"Unknown noise mode '{mode}'. Choose 'sefd' or 'tsys'.")
 
-    std = scale * compute_noise_std(obs, sefd)
+    std = compute_noise_std(obs, sefd)
     weights = (1.0 / std**2).unsqueeze(-1).expand(shape[0], shape[1])
     std = std.reshape(-1, *([1] * (len(shape) - 1)))
     std_expanded = std.expand(shape)
