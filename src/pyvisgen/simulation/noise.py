@@ -216,6 +216,13 @@ def generate_noise(
         Complex noise array of the given shape.
     weights : torch.Tensor
         Natural weights (1/σ²) of shape (n_baselines, n_channels).
+
+    Notes
+    -----
+    The noise standard deviation of one XX or YY visibility is given by the
+    radiometer equation, see :func:`compute_noise_std`. If the visibilities
+    are scaled by ``scale``, the noise is scaled by the same factor, which
+    gives the weights :math:`1 / (\\mathrm{scale} \\cdot \\sigma)^2`.
     """
     if mode == "tsys":
         if el1_deg is None or el2_deg is None:

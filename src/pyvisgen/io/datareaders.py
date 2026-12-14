@@ -87,8 +87,6 @@ class UVH5Observation:
         Direction cosines of the image grid, shape ``(H, W, 2)``.
     baselines : :class:`UVH5Baselines`
         Times and station pairs of the visibility rows.
-    normalize : bool
-        Whether the visibilities were normalised when written.
     polarization : str or None
         Polarization of the observation, ``'linear'``, ``'circular'``,
         or ``None`` if no polarization was simulated. Default: ``None``
@@ -108,7 +106,6 @@ class UVH5Observation:
     layout: str | Path | None
     lm: torch.Tensor
     baselines: UVH5Baselines
-    normalize: bool
     polarization: str | None = None
     _array: layouts.Stations | None = field(default=None, repr=False)
 
@@ -295,7 +292,6 @@ def read_uvh5(path: str | Path, layout: str | Path | None = None) -> UVH5Data:
             layout=layout,
             lm=lm,
             baselines=UVH5Baselines(time=date, st_id_pairs=st_id_pairs),
-            normalize=bool(f["normalize"][()]),
             polarization=polarization,
         )
 

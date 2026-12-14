@@ -336,6 +336,19 @@ class TestGenerateNoise:
         # weights should not all be equal since elevations span a range
         assert not torch.allclose(weights[0], weights[-1])
 
+    def test_noise_std_matches_radiometer_equation(self, obs) -> None:
+        """The std of a real component is the radiometer noise of one XX visibility,
+        and the weights are its inverse variance."""
+        torch.manual_seed(42)
+        shape = (4096, 1, 2, 2)
+        sefd = 400.0
+
+        noise, weights = generate_noise(shape, obs, noise_value=sefd, mode="sefd")
+
+        sigma = compute_noise_std(obs, torch.tensor(sefd)).item()
+        np.testing.assert_allclose(noise.real.std().item(), sigma, rtol=0.05)
+        np.testing.assert_allclose(weights[0, 0].item(), 1 / sigma**2, rtol=1e-6)
+
     def test_noise_mean_near_zero(self, obs) -> None:
         """Real and imaginary parts should have mean ≈ 0 for large sample count."""
         torch.manual_seed(42)

@@ -68,7 +68,7 @@ class TestReadUVH5:
         assert torch.equal(obs.bandwidths, uvh5_obs.bandwidths)
         assert obs.layout == uvh5_obs.layout
         assert torch.equal(obs.lm, uvh5_obs.lm)
-        assert obs.normalize is True
+        assert not hasattr(obs, "normalize")
 
         subset = obs.baselines.get_valid_subset(num_baselines=123, device="cpu")
         assert torch.equal(subset.date, uvh5_vis_data.date)
