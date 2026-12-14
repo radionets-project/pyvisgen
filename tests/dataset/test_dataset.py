@@ -570,8 +570,7 @@ class TestRun:
 
         assert mock_gridder.called
         assert mock_writer.called
-        # the default is the standard convention, so the visibilities are not scaled
-        assert mock_gridder.call_args.kwargs["normalized"] is False
+        assert "normalized" not in mock_gridder.call_args.kwargs
 
         if amp_phase:
             assert mock_convert_amp_phase.called
@@ -581,27 +580,6 @@ class TestRun:
             assert not mock_convert_amp_phase.called
 
         assert "Successfully simulated and saved" in caplog.text
-
-    @pytest.mark.parametrize("normalize", [True, False])
-    def test_grid_passes_normalize(
-        self, normalize: bool, mocker, sd_run: SimulateDataSet
-    ) -> None:
-        """The gridder has to know whether the visibilities were halved."""
-        sd_run.grid = True
-        sd_run.stokes_comp = "I"
-        sd_run.conf.bundle.amp_phase = False
-        sd_run.conf.sampling.normalize = normalize
-
-        mock_gridder = mocker.patch.object(sd_run.gridder, "from_pyvisgen")
-        mocker.patch.object(sd_run.writer, "write")
-        mocker.patch(
-            "pyvisgen.dataset.dataset.convert_real_imag",
-            return_value=torch.zeros((10, 2, 32, 32)),
-        )
-
-        sd_run._run()
-
-        assert mock_gridder.call_args.kwargs["normalized"] is normalize
 
     @pytest.mark.parametrize("amp_phase", [True, False])
     def test_grid_raise_wrong_shape(

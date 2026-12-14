@@ -200,9 +200,11 @@ class TestPolarizationConfig:
 
 
 class TestSamplingConfig:
-    def test_normalize_default_is_standard_convention(self) -> None:
-        """Visibilities follow the standard convention V_11 = V_22 = I by default."""
-        assert SamplingConfig().normalize is False
+    def test_normalize_key_ignored(self) -> None:
+        """Old configs with ``normalize`` still load, the key is ignored."""
+        cfg = SamplingConfig(normalize=True)
+
+        assert "normalize" not in cfg.model_dump()
 
     def test_keys(self) -> None:
         cfg = SamplingConfig()
@@ -223,7 +225,6 @@ class TestSamplingConfig:
             "ref_frequency",
             "frequency_offsets",
             "bandwidths",
-            "normalize",
             "corrupted",
             "sensitivity_cut",
         }

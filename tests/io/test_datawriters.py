@@ -253,6 +253,8 @@ class TestUVH5Writer:
 
         with h5py.File(output_dir / "train_0.uvh5", "r") as f:
             assert {"visibilities", "uvw", "lmn", "frequency_bands"} <= set(f)
+            # the visibilities are always in the CASA convention, V_11 = V_22 = I
+            assert "normalize" not in f
 
     def test_vis_datasets(self, output_dir, uvh5_vis_data, uvh5_obs) -> None:
         with UVH5Writer(output_path=output_dir, dataset_type="train") as writer:
@@ -416,25 +418,6 @@ class TestFITSWriter:
         # but do not call actual method since we're
         # missing vis_data and obs here
         assert mock_create_hdu_list.called
-
-    @pytest.mark.parametrize("normalize", [True, False])
-    def test_write_passes_normalize(
-        self, output_dir: Path, mocker, normalize: bool
-    ) -> None:
-        mock_create_hdu_list = mocker.patch("pyvisgen.io.datawriters.create_hdu_list")
-
-        writer = FITSWriter(output_path=output_dir, dataset_type="train")
-        writer.write(None, None, index=0, normalize=normalize)
-
-        assert mock_create_hdu_list.call_args.kwargs["normalize"] is normalize
-
-    def test_write_normalize_default(self, output_dir: Path, mocker) -> None:
-        mock_create_hdu_list = mocker.patch("pyvisgen.io.datawriters.create_hdu_list")
-
-        writer = FITSWriter(output_path=output_dir, dataset_type="train")
-        writer.write(None, None, index=0)
-
-        assert mock_create_hdu_list.call_args.kwargs["normalize"] is False
 
 
 class TestWriterABC:
