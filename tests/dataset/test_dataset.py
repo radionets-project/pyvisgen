@@ -568,6 +568,7 @@ class TestRun:
 
         assert mock_gridder.called
         assert mock_writer.called
+        assert "normalized" not in mock_gridder.call_args.kwargs
 
         if amp_phase:
             assert mock_convert_amp_phase.called
@@ -637,3 +638,30 @@ class TestRun:
             dataset_type=sd_run.conf.bundle.dataset_type,
         )
         assert mock_fits_instance.write.called
+
+    def test_fits_files_are_not_overwritten(
+        self, mocker, tmp_path, sd_run: SimulateDataSet
+    ) -> None:
+        """Every simulated sample gets its own FITS file, and the index is the
+        same as the one of the main writer."""
+        sd_run.grid = False
+        sd_run.stokes_comp = "I"
+        sd_run.conf.bundle.fits_out_path = tmp_path / "fits_out"
+
+        mock_writer_write = mocker.patch.object(sd_run.writer, "write")
+        mock_fits_cls = mocker.patch("pyvisgen.io.datawriters.FITSWriter")
+
+        sd_run._run()
+
+        fits_indices = [
+            call.kwargs["index"]
+            for call in mock_fits_cls.return_value.write.call_args_list
+        ]
+        writer_indices = [
+            call.kwargs["index"] for call in mock_writer_write.call_args_list
+        ]
+
+        # 2 bundles with 10 images each
+        assert len(fits_indices) == 20
+        assert len(set(fits_indices)) == 20
+        assert fits_indices == writer_indices

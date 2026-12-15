@@ -225,7 +225,6 @@ class SimulateDataSet:
                     band=self.conf.noise.band,
                     mode=self.conf.sampling.mode,
                     ft=self.conf.fft.ft,
-                    normalize=self.conf.sampling.normalize,
                 )
 
                 if self.grid:
@@ -278,11 +277,15 @@ class SimulateDataSet:
                         index=i * bundle_length + j,
                         sky=SIs[j],
                         overwrite=True,
-                        normalize=self.conf.sampling.normalize,
                     )
 
                     if fits_writer is not None:
-                        fits_writer.write(vis_data, obs, index=i, overwrite=True)
+                        fits_writer.write(
+                            vis_data,
+                            obs,
+                            index=i * bundle_length + j,
+                            overwrite=True,
+                        )
 
                 path_msg = self.conf.bundle.out_path / Path(
                     f"samp_{self.conf.bundle.dataset_type}_<id>.fits"

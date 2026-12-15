@@ -479,6 +479,45 @@ class TestVisLoop:
 
         assert call_args[0] == batch_size
 
+    @pytest.fixture
+    def point_source_vis(self, obs_params: dict) -> Visibilities:
+        """Simulates a noise-free 10 mJy point source at the phase centre."""
+        from pyvisgen.simulation import Observation
+
+        # the source has to be visible, otherwise there are no valid baselines
+        params = {
+            **obs_params,
+            "src_dec": -35.0,
+            "array_layout": "meerkat_test",
+            "ref_frequency": 1.284e9,
+            "device": "cpu",
+        }
+        obs = Observation(**params)
+        sky = torch.zeros(1, 32, 32)
+        sky[0, 16, 16] = 0.010
+
+        return vis_loop(obs, sky, noise_level=0.0)
+
+    def test_unpolarised_source_follows_casa_convention(
+        self, point_source_vis: Visibilities
+    ) -> None:
+        """An unpolarised source has V_11 = V_22 = I (CASA/WSClean convention),
+        the factor 1/2 of the Stokes parameters is applied in pyvisgrid."""
+        np.testing.assert_allclose(
+            point_source_vis.V_11.abs().mean().item(), 0.010, rtol=1e-3
+        )
+        np.testing.assert_allclose(
+            point_source_vis.V_22.abs().mean().item(), 0.010, rtol=1e-3
+        )
+
+    def test_normalize_removed(self, vis_args: dict, mock_batch_loop) -> None:
+        """pyvisgen does not normalize the visibilities anymore."""
+        with pytest.raises(TypeError):
+            vis_loop(**vis_args, normalize=True)
+
+        vis_loop(**vis_args)
+        assert "normalize" not in mock_batch_loop.call_args.kwargs
+
     @pytest.mark.parametrize(
         "batch_size", [0.1, 10.0, [100], [1000.0], (10000,), "invalid"]
     )

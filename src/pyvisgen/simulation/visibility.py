@@ -421,7 +421,6 @@ def vis_loop(
     mode: str = "full",
     batch_size: int | Literal["auto"] = "auto",
     show_progress: bool = False,
-    normalize: bool = True,
     ft: Literal["default", "finufft", "reversed"] = "default",
     rime: RIME | None = None,
 ) -> Visibilities:
@@ -464,9 +463,6 @@ def vis_loop(
     show_progress : bool, optional
         If `True`, show a progress bar during the iteration over the
         batches of baselines. Default: False
-    normalize : bool, optional
-        If ``True``, normalize stokes matrix ``B`` by a factor 0.5.
-        Default: ``True``
     ft : str, optional
         Sets the type of fourier transform used in the RIME.
         Choose one of ``'default'``, ``'finufft'`` (Flatiron Institute
@@ -504,11 +500,6 @@ def vis_loop(
 
     lm = obs.lm[mask]
     rd = obs.rd[mask]
-
-    # normalize visibilities to factor 0.5,
-    # so that the Stokes I image is normalized to 1
-    if normalize:
-        B *= 0.5
 
     # calculate vis
     visibilities = Visibilities(

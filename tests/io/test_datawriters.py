@@ -253,6 +253,8 @@ class TestUVH5Writer:
 
         with h5py.File(output_dir / "train_0.uvh5", "r") as f:
             assert {"visibilities", "uvw", "lmn", "frequency_bands"} <= set(f)
+            # the visibilities are always in the CASA convention, V_11 = V_22 = I
+            assert "normalize" not in f
 
     def test_vis_datasets(self, output_dir, uvh5_vis_data, uvh5_obs) -> None:
         with UVH5Writer(output_path=output_dir, dataset_type="train") as writer:
@@ -267,6 +269,13 @@ class TestUVH5Writer:
 
         with h5py.File(output_dir / "train_0.uvh5", "r") as f:
             assert {"u", "v", "w", "st_id_pairs"} == set(f["uvw"])
+
+    def test_obs_datasets(self, output_dir, uvh5_vis_data, uvh5_obs) -> None:
+        with UVH5Writer(output_path=output_dir, dataset_type="train") as writer:
+            writer.write(uvh5_vis_data, uvh5_obs, index=0)
+
+        with h5py.File(output_dir / "train_0.uvh5", "r") as f:
+            assert {"ra", "dec", "layout", "polarization"} == set(f["obs"])
 
     def test_st_id_pairs(self, output_dir, uvh5_vis_data, uvh5_obs) -> None:
         with UVH5Writer(output_path=output_dir, dataset_type="train") as writer:
@@ -301,6 +310,22 @@ class TestUVH5Writer:
 
         with h5py.File(output_dir / "train_0.uvh5", "r") as f:
             np.testing.assert_array_almost_equal(f["times"], expected)
+
+    @pytest.mark.parametrize(
+        "polarization, expected",
+        [(None, ""), ("linear", "linear"), ("circular", "circular")],
+    )
+    def test_polarization(
+        self, output_dir, uvh5_vis_data, uvh5_obs, polarization, expected
+    ) -> None:
+        uvh5_obs.polarization = polarization
+
+        with UVH5Writer(output_path=output_dir, dataset_type="train") as writer:
+            writer.write(uvh5_vis_data, uvh5_obs, index=0)
+
+        with h5py.File(output_dir / "train_0.uvh5", "r") as f:
+            assert "polarization" in f["obs"]
+            assert f["obs"]["polarization"].asstr()[()] == expected
 
     def test_sky_written(self, output_dir, uvh5_vis_data, uvh5_obs, uvh5_sky) -> None:
         with UVH5Writer(output_path=output_dir, dataset_type="train") as writer:

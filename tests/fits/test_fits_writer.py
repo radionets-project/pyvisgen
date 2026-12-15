@@ -77,6 +77,17 @@ class TestCreateVisHDU:
         np.testing.assert_almost_equal(header["OBSRA"], 180.0)
         np.testing.assert_almost_equal(header["OBSDEC"], 45.0)
 
+    def test_data_written_unchanged(self, mock_vis, mock_obs) -> None:
+        """The visibilities already follow XX = YY = I, so they and the weights
+        are written without any scaling."""
+        hdu = create_vis_hdu(mock_vis, mock_obs)
+        values = mock_vis.get_values.return_value.numpy()
+
+        data = hdu.data.data
+        np.testing.assert_allclose(data[..., 0], values.real[:, None, None, None])
+        np.testing.assert_allclose(data[..., 1], values.imag[:, None, None, None])
+        np.testing.assert_allclose(data[..., 2], 1.0)
+
     def test_custom_source_name(self, mock_vis, mock_obs) -> None:
         hdu = create_vis_hdu(mock_vis, mock_obs, source_name="M87")
 

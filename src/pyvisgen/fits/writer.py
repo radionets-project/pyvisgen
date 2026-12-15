@@ -33,6 +33,11 @@ def create_vis_hdu(data, obs, source_name="sim-source-0") -> fits.GroupsHDU:
     hdu_vis : :class:`~astropy.io.fits.GroupsHDU`
         :class:`~astropy.io.fits.GroupsHDU` containing visibility
         data for the FITS file.
+
+    Notes
+    -----
+    The polarisation axis of the file is XX/YY for linear and RR/LL otherwise,
+    where an unpolarised source has XX = YY = I and I = (XX + YY) / 2.
     """
     u = data.u
 
@@ -48,14 +53,15 @@ def create_vis_hdu(data, obs, source_name="sim-source-0") -> fits.GroupsHDU:
 
     FREQSEL = np.repeat(np.array([1.0], dtype=">f4"), len(u))
 
-    # visibility data
+    # visibility data, scaled to XX = YY = I for an unpolarised source
     values = data.get_values()
+    weights = data.weights
 
     vis = np.stack(
         [
             values.real,
             values.imag,
-            data.weights.unsqueeze(2).expand(values.real.shape),
+            weights.unsqueeze(2).expand(values.real.shape),
         ],  # real, imag, weights [n, freqs, pol]
         axis=3,
     )[:, None, None, None, ...]

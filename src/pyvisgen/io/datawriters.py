@@ -423,8 +423,12 @@ class UVH5Writer(DataWriter):
         │   └── n
         ├── frequency_bands
         ├── channel_widths
-        ├── normalize
         ├── times
+        ├── obs/
+        │   ├── ra
+        │   ├── dec
+        │   ├── layout
+        │   └── polarization  (str, "" if None)
         └── sky/
             └── SI
 
@@ -469,7 +473,6 @@ class UVH5Writer(DataWriter):
         obs,
         index: int,
         sky=None,
-        normalize: bool = True,
         **kwargs,
     ) -> None:
         """Write simulation data to an HDF5 file.
@@ -528,7 +531,6 @@ class UVH5Writer(DataWriter):
             freq_bands = self.__to_numpy(obs.ref_frequency + obs.frequency_offsets)
             f.create_dataset("frequency_bands", data=freq_bands)
             f.create_dataset("channel_widths", data=self.__to_numpy(obs.bandwidths))
-            f.create_dataset("normalize", data=np.bool_(normalize))
 
             times = self.__to_numpy(vis_data.date)
             f.create_dataset("times", data=times)
@@ -537,6 +539,7 @@ class UVH5Writer(DataWriter):
             obs_grp.create_dataset("ra", data=self.__to_numpy(obs.ra))
             obs_grp.create_dataset("dec", data=self.__to_numpy(obs.dec))
             obs_grp.create_dataset("layout", data=obs.layout)
+            obs_grp.create_dataset("polarization", data=obs.polarization or "")
 
             if sky is not None:
                 sky_grp = f.create_group("sky")
