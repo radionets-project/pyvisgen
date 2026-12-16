@@ -1,0 +1,1 @@
+Allowed optional kwargs for the gridder methods API
