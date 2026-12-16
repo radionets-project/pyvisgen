@@ -48,9 +48,6 @@ current_bundle_progress = tracker["current_bundle"]
 
 
 class SimulateDataSet:
-    def __init__(self):
-        pass
-
     @classmethod
     def from_config(
         cls,
@@ -66,7 +63,6 @@ class SimulateDataSet:
         num_images: int | None = None,
         multiprocess: int | str = 1,
         stokes: str = "I",
-        output_format: str = "wds",
     ):
         """Simulates data from parameters in a config file.
 
@@ -111,6 +107,8 @@ class SimulateDataSet:
         instance.multiprocess = multiprocess
         instance.stokes_comp = stokes
 
+        instance.gridding_kwargs = config.gridding.model_dump(exclude={"gridder"})
+
         if multiprocess in ["all"]:
             instance.multiprocess = -1
 
@@ -121,8 +119,7 @@ class SimulateDataSet:
         elif isinstance(config, dict):
             instance.conf = Config.model_validate(config)
         else:
-            # ValueError is part of the public behaviour (see tests), so keep it
-            raise ValueError(  # noqa: TRY004
+            raise TypeError(
                 "Expected config to be one of str, Path, dict, or pyvisgen.io.Config!"
             )
 
@@ -235,6 +232,7 @@ class SimulateDataSet:
                         fov=self.conf.bundle.grid_fov,
                         stokes_components=self.stokes_comp,
                         polarizations=self.conf.polarization.mode,
+                        **self.gridding_kwargs,
                     ).grid()
 
                     sim_data.append(np.array(grid_data.get_mask_real_imag()))
