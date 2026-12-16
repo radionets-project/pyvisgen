@@ -223,16 +223,19 @@ class SimulateDataSet:
                 )
 
                 if self.grid:
-                    grid_data = self.gridder.from_pyvisgen(
+                    gridding_opts = self.conf.gridding.model_dump(exclude={"gridder"})
+                    gridder = self.gridder.from_pyvisgen(
                         vis_data=vis,
                         obs=obs,
                         img_size=self.conf.bundle.grid_size,
                         fov=self.conf.bundle.grid_fov,
                         stokes_components=self.stokes_comp,
                         polarizations=self.conf.polarization.mode,
-                        **self.conf.gridding.model_dump(exclude={"gridder"}),
-                    ).grid(**self.conf.gridding.model_dump(exclude={"gridder"}))
+                        **gridding_opts,
+                    )
+                    gridder.grid(**gridding_opts)
 
+                    grid_data = gridder[self.stokes_comp]
                     sim_data.append(np.array(grid_data.get_mask_real_imag()))
                 else:
                     sim_data.append(vis)
