@@ -494,7 +494,7 @@ class TestFromConfig:
     def test_conf_invalid(self, mock_get_images, mock_run) -> None:
         cfg = None
 
-        with pytest.raises(ValueError) as excinfo:
+        with pytest.raises(TypeError) as excinfo:
             SimulateDataSet.from_config(cfg)
 
         assert (

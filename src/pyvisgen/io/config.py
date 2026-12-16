@@ -5,7 +5,14 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 from pyvisgen.io import datawriters
 from pyvisgen.layouts import get_array_names
@@ -179,6 +186,8 @@ class DataWriterConfig(BaseModel, validate_assignment=True):
 
 class GriddingConfig(BaseModel, validate_assignment=True):
     gridder: str = "default"
+
+    model_config = ConfigDict(extra="allow")
 
 
 class FFTConfig(BaseModel, validate_assignment=True):
