@@ -107,8 +107,6 @@ class SimulateDataSet:
         instance.multiprocess = multiprocess
         instance.stokes_comp = stokes
 
-        instance.gridding_kwargs = config.gridding.model_dump(exclude={"gridder"})
-
         if multiprocess in ["all"]:
             instance.multiprocess = -1
 
@@ -232,8 +230,8 @@ class SimulateDataSet:
                         fov=self.conf.bundle.grid_fov,
                         stokes_components=self.stokes_comp,
                         polarizations=self.conf.polarization.mode,
-                        **self.gridding_kwargs,
-                    ).grid()
+                        **self.conf.gridding.model_dump(exclude={"gridder"}),
+                    ).grid(**self.conf.gridding.model_dump(exclude={"gridder"}))
 
                     sim_data.append(np.array(grid_data.get_mask_real_imag()))
                 else:
