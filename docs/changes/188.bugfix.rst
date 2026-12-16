@@ -1,0 +1,1 @@
+Fixed gridder in :class:`~pyvisgen.dataset.dataset.SimulateDataSet` to use the new pyvisgrid API
