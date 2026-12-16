@@ -1,0 +1,6 @@
+Fixed the feed rotation, which was applied one-sided as :math:`X P^H`, using the parallactic angle of
+the first antenna for the lower edge of the spectral window and the second antenna for the upper edge.
+The feed rotation is now correctly computed as :math:`P_p X P_q^H` and is also available for the
+``finufft`` FT backend.
+
+Fixed the primary beam for arrays with different dish diameters (e.g. EHT), so that the beam is now evaluated per antenna.

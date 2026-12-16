@@ -1,0 +1,13 @@
+Removed module ``pyvisgen.simulation.scan``: The now deprecated class ``RIMEScan`` is replaced by
+:class:`~pyvisgen.simulation.rime.RIME`. The functions ``calc_fourier``,
+``apply_finufft``, and ``calc_feed_rotation`` are replaced by
+the matrices :class:`~pyvisgen.simulation.rime.Fourier`,
+:class:`~pyvisgen.simulation.rime.FourierNUFFT`, :class:`~pyvisgen.simulation.rime.Beam`,
+:class:`~pyvisgen.simulation.rime.FeedRotation`. ``calc_beam``, ``calc_fourier``, and ``integrate``
+were removed and are no longer available in :mod:`pyvisgen.simulation`.
+``angular_distance`` and ``jinc`` are no longer available through :mod:`pyvisgen.simulation`,
+but instead were moved to ``pyvisgen.simulation.rime.kernels`` and are
+available through :mod:`pyvisgen.simulation.rime` as :func:`~pyvisgen.simulation.rime.angular_distance` and
+:func:`~pyvisgen.simulation.rime.jinc`.
+
+:func:`~pyvisgen.simulation.vis_loop` accepts a custom :class:`~pyvisgen.simulation.rime.RIME` via the new ``rime`` argument.

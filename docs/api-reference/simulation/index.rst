@@ -24,6 +24,7 @@ Submodules
   observation
   scan
   visibility
+  rime/index
 
 
 Reference/API

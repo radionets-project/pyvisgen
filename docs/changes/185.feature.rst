@@ -1,0 +1,18 @@
+Added a customizable RIME API :mod:`pyvisgen.simulation.rime`. Effects are :class:`~pyvisgen.simulation.rime.JonesMatrix`
+objects (``torch.nn.Module`` subclasses) that only compute their Jones terms and contain additional meta information.
+Jones matrices are multiplied as a ``lm`` chain (source dependent; inside integration) and a ``uv`` chain
+(source independent) and are evaluated by :class:`~pyvisgen.simulation.rime.RIME` for a given sky.
+A :class:`~pyvisgen.simulation.rime.RIME` object can be passed to :func:`~pyvisgen.simulation.vis_loop`
+via the new ``rime`` argument or set up via the ``[rime]`` section of the configuration file.
+
+Added new built-in effects (subclasses of :class:`~pyvisgen.simulation.rime.JonesMatrix`):
+:class:`~pyvisgen.simulation.rime.Fourier`, :class:`~pyvisgen.simulation.rime.FourierNUFFT`,
+:class:`~pyvisgen.simulation.rime.Beam`, :class:`~pyvisgen.simulation.rime.FeedRotation`,
+and :class:`~pyvisgen.simulation.rime.Gain`.
+
+Added :func:`~pyvisgen.simulation.rime.register_matrix` function that allows registering new matrics
+to pyvisgen's matrix registry under a custom name.
+
+Added a new entry point group ``pyvisgen.matrices`` that allows external packages to expose custom matrices
+as plugins for pyvisgen. Using :meth:`~pyvisgen._plugin_manager.PluginManager.get_matrix` and
+:meth:`~pyvisgen._plugin_manager.PluginManager.get_matrix_names`, the plugin matrices get looked up and registered.
