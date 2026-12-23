@@ -118,7 +118,6 @@ def obs_params() -> dict:
         "fov": 0.1,
         "image_size": 32,
         "array_layout": "vlba",
-        "corrupted": False,
         "device": "cuda" if torch.cuda.is_available() else "cpu",
     }
 

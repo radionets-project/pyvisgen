@@ -56,9 +56,6 @@ class SimulateDataSet:
         image_key: str = "y",
         *,
         grid: bool = True,
-        slurm: bool = False,
-        slurm_job_id: int | None = None,
-        slurm_n: int | None = None,
         date_fmt: str = DATEFMT,
         num_images: int | None = None,
         multiprocess: int | str = 1,
@@ -77,12 +74,6 @@ class SimulateDataSet:
         grid : bool, optional
             If ``True``, apply gridding to visibility data and
             save to HDF5 files. Default: ``True``
-        slurm : bool, optional
-            ``True``, if slurm is used, Default: ``False``
-        slurm_job_id : int or None, optional
-            ``job_id`` given by slurm. Default: ``None``
-        slurm_n : int or None, optional
-            Running index. Default: ``None``
         date_fmt : str, optional
             Format string for datetime objects.
             Default: ``'%d-%m-%Y %H:%M:%S'``
@@ -99,9 +90,6 @@ class SimulateDataSet:
         instance.conf = config
         instance.key = image_key
         instance.grid = grid
-        instance.slurm = slurm
-        instance.job_id = slurm_job_id
-        instance.n = slurm_n
         instance.date_fmt = date_fmt
         instance.num_images = num_images
         instance.multiprocess = multiprocess
@@ -120,6 +108,10 @@ class SimulateDataSet:
             raise TypeError(
                 "Expected config to be one of str, Path, dict, or pyvisgen.io.Config!"
             )
+
+        # Make sure that the writer is actually compatible with the
+        # selected simulation mode
+        instance.conf.check_writer(grid=grid)
 
         LOGGER.info("Simulation Config:")
         LOGGER.info(pretty_repr(instance.conf))
@@ -171,12 +163,9 @@ class SimulateDataSet:
                 **instance.conf.datawriter.model_dump(),
             ) as instance.writer,
         ):
-            if slurm:  # pragma: no cover
-                instance._run_slurm()
-            else:
-                # draw parameters beforehand, i.e. outside the simulation loop
-                instance.create_sampling_rc(instance.num_images)
-                instance._run()
+            # draw parameters beforehand, i.e. outside the simulation loop
+            instance.create_sampling_rc(instance.num_images)
+            instance._run()
 
         return instance
 
@@ -298,33 +287,6 @@ class SimulateDataSet:
 
         LOGGER.info(f"Successfully simulated and saved {i + 1} images to '{path_msg}'!")
 
-    def _run_slurm(self) -> None:  # pragma: no cover
-        """Runs the simulation in slurm and saves visibility data
-        as individual FITS files.
-        """
-        job_id = int(self.slurm_job_id + self.slurm_n * 500)
-        bundle = torch.div(job_id, self.num_images, rounding_mode="floor")
-        image = job_id - bundle * self.num_images
-
-        SI = torch.tensor(open_bundles(self.data_paths[bundle])[image])
-
-        if len(SI.shape) == 2:
-            SI = SI.unsqueeze(0)
-
-        self.create_sampling_rc(1)
-        obs = self.create_observation(0)
-        vis_data = vis_loop(
-            obs,
-            SI,
-            noise_level=self.conf.noise.noise_level,
-            noise_mode=self.conf.noise.noise_mode,
-            telescope=self.conf.noise.telescope,
-            band=self.conf.noise.band,
-            mode=self.conf.sampling.mode,
-        )
-
-        self.writer.write(vis_data, obs, index=job_id, sky=SI, overwrite=True)
-
     def _get_gridder(self):
         try:
             self.gridder = PluginManager.get_gridder(self.conf.gridding.gridder)
@@ -441,7 +403,6 @@ class SimulateDataSet:
             "ref_frequency": self.conf.sampling.ref_frequency,
             "frequency_offsets": self.conf.sampling.frequency_offsets,
             "bandwidths": self.conf.sampling.bandwidths,
-            "corrupted": self.conf.sampling.corrupted,
             "device": self.conf.sampling.device,
             "sensitivity_cut": self.conf.sampling.sensitivity_cut,
             "polarization": self.conf.polarization.mode,

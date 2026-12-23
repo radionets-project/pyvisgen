@@ -65,7 +65,6 @@ class TestCreateObservation:
             "ref_frequency": 15e9,
             "frequency_offsets": [0.0],
             "bandwidths": [1.28e8],
-            "corrupted": False,
             "polarization": None,
         }
 
@@ -155,7 +154,6 @@ class TestCreateSamplingRC:
             "ref_frequency",
             "frequency_offsets",
             "bandwidths",
-            "corrupted",
             "device",
             "sensitivity_cut",
             "polarization",

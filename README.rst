@@ -47,7 +47,7 @@ You can install the necessary packages in a conda environment of your choice by 
 Usage
 =====
 
-There are 3 possible modes at the moment:  ``simulate`` (default), ``slurm``, and ``gridding``. ``simulate`` and ``slurm`` both
+There are 3 possible modes at the moment:  ``simulate`` and ``gridding`` (default). Both options
 utilize the RIME formalism for creating visibilities data. With the option ``gridding``, these visibilities get gridded and prepared
 as input images for training a neural network from the radionets framework. The necessary options and variables are set with a ``toml``
 file. An exemplary file can be found in ``config/data_set.toml``.

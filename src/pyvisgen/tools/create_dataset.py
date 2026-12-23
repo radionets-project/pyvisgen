@@ -16,11 +16,10 @@ from pyvisgen.utils.carbon_tracking import carbontracker
         [
             "simulate",
             "gridding",
-            "slurm",
         ],
         case_sensitive=False,
     ),
-    default="simulate",
+    default="gridding",
 )
 @click.option(
     "-k",
@@ -30,8 +29,6 @@ from pyvisgen.utils.carbon_tracking import carbontracker
     default="y",
     help="Key under which the images are stored in the input HDF5 files",
 )
-@click.option("--slurm_job_id", required=False, type=int, default=None)
-@click.option("--slurm_n", required=False, type=int, default=None)
 @click.option(
     "--num_images",
     required=False,
@@ -64,15 +61,13 @@ def main(
     configuration_path: str | click.Path,
     mode: str,
     key: str = "x",
-    slurm_job_id=None,
-    slurm_n=None,
     date_fmt="%d-%m-%Y %H:%M:%S",
     num_images: int | None = None,
     multiprocess: int | str = 1,
     stokes: str = "I",
 ):
     """Dataset creation CLI tool of pyvisgen."""
-    config = Config.from_toml(configuration_path)
+    config = Config.from_toml(configuration_path)  # ty:ignore[invalid-argument-type]
 
     with carbontracker(config=config):
         if mode == "simulate":
@@ -83,16 +78,6 @@ def main(
                 date_fmt=date_fmt,
                 num_images=num_images,
                 multiprocess=multiprocess,
-            )
-        if mode == "slurm":
-            SimulateDataSet.from_config(
-                config,
-                image_key=key,
-                slurm=True,
-                slurm_job_id=slurm_job_id,
-                slurm_n=slurm_n,
-                date_fmt=date_fmt,
-                num_images=num_images,
             )
         if mode == "gridding":
             SimulateDataSet.from_config(
