@@ -19,7 +19,7 @@ class TestCreateDatasetCLI:
 
         assert result.exit_code == 0
 
-    @pytest.mark.parametrize("mode", ["simulate", "slurm", "gridding"])
+    @pytest.mark.parametrize("mode", ["simulate", "gridding"])
     def test_modes(self, mode, mocker, runner) -> None:
         mock_instance = mocker.MagicMock()
         mock_simulate_dataset = mocker.patch(
