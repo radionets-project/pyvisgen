@@ -121,6 +121,10 @@ class SimulateDataSet:
                 "Expected config to be one of str, Path, dict, or pyvisgen.io.Config!"
             )
 
+        # Make sure that the writer is actually compatible with the
+        # selected simulation mode
+        instance.conf.check_writer(grid=grid)
+
         LOGGER.info("Simulation Config:")
         LOGGER.info(pretty_repr(instance.conf))
 
@@ -441,7 +445,6 @@ class SimulateDataSet:
             "ref_frequency": self.conf.sampling.ref_frequency,
             "frequency_offsets": self.conf.sampling.frequency_offsets,
             "bandwidths": self.conf.sampling.bandwidths,
-            "corrupted": self.conf.sampling.corrupted,
             "device": self.conf.sampling.device,
             "sensitivity_cut": self.conf.sampling.sensitivity_cut,
             "polarization": self.conf.polarization.mode,

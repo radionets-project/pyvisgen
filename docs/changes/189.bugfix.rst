@@ -1,0 +1,1 @@
+Data writers now have a class attribute ``is_gridded`` that can be used to check whether a writer is compatible with the selected simulation mode.
