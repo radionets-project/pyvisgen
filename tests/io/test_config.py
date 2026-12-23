@@ -401,3 +401,23 @@ class TestConfig:
         assert cfg.bundle.out_path == Path("./tests/build/gridded").resolve()
         assert cfg.noise.noise_level == 380
         assert cfg.noise.noise_mode == "sefd"
+
+    @pytest.mark.parametrize("grid", [True, False])
+    @pytest.mark.parametrize(
+        ("writer", "is_gridded"),
+        [
+            ("h5", True),
+            ("wds", True),
+            ("pt", True),
+            ("uvh5", False),
+            ("FITSWriter", False),
+        ],
+    )
+    def test_check_writer(self, writer, is_gridded, grid):
+        cfg = Config(datawriter={"writer": writer})  # ty:ignore[invalid-argument-type]
+
+        if grid == is_gridded:
+            cfg.check_writer(grid=grid)
+        else:
+            with pytest.raises(ValueError, match="does not work with"):
+                cfg.check_writer(grid=grid)

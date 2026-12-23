@@ -244,3 +244,15 @@ class Config(BaseModel):
             return CodeCarbonEmissionTrackerConfig(project_name="pyvisgen")
 
         return v
+
+    def check_writer(self, grid: bool) -> None:
+        """Raise if the writer cannot store the output of the chosen mode."""
+        writer = self.datawriter.writer
+
+        if writer.is_gridded != grid:
+            expected = "gridded data" if writer.is_gridded else "raw visibilities"
+            mode = "gridding" if grid else "simulate"
+            raise ValueError(
+                f"{writer.__name__} writes {expected} and does not work with "
+                f"mode '{mode}'. Change 'writer' in [datawriter] or the mode."
+            )

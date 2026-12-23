@@ -66,6 +66,8 @@ class DataWriter(ABC):
     ...     writer.write(data)
     """
 
+    is_gridded: bool = False
+
     @abstractmethod
     def __init__(
         self, output_path: Path, dataset_type: str, *args, **kwargs
@@ -229,6 +231,8 @@ class H5Writer(DataWriter):
     ...         writer.write(x, y, index=bundle_id)
     """
 
+    is_gridded: bool = True
+
     def __init__(
         self, output_path: Path, dataset_type: str, half_image: bool = True, **kwargs
     ) -> None:
@@ -340,6 +344,8 @@ class FITSWriter(DataWriter):
     ...     writer.write(vis_data, obs, index=0)
     """
 
+    is_gridded: bool = False
+
     def __init__(self, output_path: Path, dataset_type: str, **kwargs) -> None:
         """Initialize the FITS writer.
 
@@ -450,6 +456,8 @@ class UVH5Writer(DataWriter):
     >>> with UVH5Writer(output_path="./data", dataset_type="train") as writer:
     ...     writer.write(vis_data, obs, index=0, sky=SI)
     """
+
+    is_gridded: bool = False
 
     def __init__(self, output_path: Path, dataset_type: str, **kwargs) -> None:
         """Initialize the UVH5 writer.
@@ -606,6 +614,8 @@ class WDSShardWriter(DataWriter):
     ...     for bundle_id, (x, y) in enumerate(zip(x_data, y_data)):
     ...         writer.write(x, y, index=bundle_id, overlap=5)
     """
+
+    is_gridded: bool = True
 
     def __init__(
         self,
@@ -814,6 +824,8 @@ class PTWriter(DataWriter):
     ...     for bundle_id, (x, y) in enumerate(zip(x_data, y_data)):
     ...         writer.write(x, y, index=bundle_id, bundle_length=len(x_data))
     """
+
+    is_gridded: bool = True
 
     def __init__(
         self,
